@@ -1,0 +1,187 @@
+{
+  "name": "measles-cases",
+  "title": "Measles and Rubella Cases Reported to WHO by Country since 1974",
+  "description": "Measles surged in the Americas in 2025: Mexico reported 6,600 cases and Canada 5,100, against 7 and 147 in 2024, and the region's total rose from 165 to 12,400, the most since 2019, excluding the United States, which has no WHO figure for 2025. Worldwide, reported measles cases were 412,000 in 2025, about 90% fewer than in 1980. Measles and rubella cases reported to the World Health Organization each year by 214 countries and territories since 1974, with world and WHO-region totals since 1980, from the WHO Global Health Observatory.",
+  "status": "monitored",
+  "version": "2026.12.0",
+  "keywords": [
+    "measles cases by country",
+    "measles outbreak 2025",
+    "measles cases per year worldwide",
+    "rubella cases",
+    "WHO measles data",
+    "measles Canada Mexico 2025",
+    "measles elimination",
+    "vaccine-preventable diseases",
+    "global measles trend",
+    "measles surveillance",
+    "WHO Global Health Observatory",
+    "measles Democratic Republic of the Congo"
+  ],
+  "licenses": [
+    {
+      "name": "WHO-Data-Terms",
+      "title": "WHO Datasets Terms and Conditions: royalty-free right to use, reproduce, extract, copy, distribute and display the data for public health purposes, with attribution to WHO and the countries providing the data; only minimal alteration; no commercial promotion; no implied WHO endorsement. No selling or transfer, and changes beyond minimal ones need WHO's written permission. Not an open licence; hosted for public-health use under these terms.",
+      "path": "https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions"
+    }
+  ],
+  "sources": [
+    {
+      "title": "World Health Organization, Global Health Observatory: Measles - number of reported cases (WHS3_62)",
+      "path": "https://ghoapi.azureedge.net/api/WHS3_62"
+    },
+    {
+      "title": "World Health Organization, Global Health Observatory: Rubella - number of reported cases (WHS3_57)",
+      "path": "https://ghoapi.azureedge.net/api/WHS3_57"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 400,
+    "gate": {
+      "resources": {
+        "by-country": {
+          "key": [
+            "country_code",
+            "year"
+          ],
+          "maxKeyLoss": 0.01,
+          "minRows": 10400
+        },
+        "by-region": {
+          "key": [
+            "region_code",
+            "year"
+          ],
+          "maxKeyLoss": 0,
+          "minRows": 320
+        }
+      }
+    }
+  },
+  "resources": [
+    {
+      "path": "data/measles-rubella-cases-by-country.csv",
+      "name": "by-country",
+      "title": "Measles and rubella cases reported to WHO, one row per country per year",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "ISO 3166-1 alpha-3 code."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or territory name as WHO gives it."
+          },
+          {
+            "name": "who_region",
+            "type": "string",
+            "description": "WHO region."
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year."
+          },
+          {
+            "name": "measles_cases",
+            "type": "integer",
+            "description": "Measles cases reported to WHO for the year (blank: no report). Reported, not estimated: true cases are higher where surveillance is weak."
+          },
+          {
+            "name": "rubella_cases",
+            "type": "integer",
+            "description": "Rubella cases reported to WHO for the year (blank: no report; series starts 1997 for most countries)."
+          }
+        ],
+        "primaryKey": [
+          "country_code",
+          "year"
+        ]
+      }
+    },
+    {
+      "path": "data/measles-rubella-cases-by-region.csv",
+      "name": "by-region",
+      "title": "Measles and rubella cases reported to WHO, world and WHO regions, one row per year",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "region_code",
+            "type": "string",
+            "description": "GLOBAL for the world, or the WHO region code (AFR, AMR, SEAR, EUR, EMR, WPR)."
+          },
+          {
+            "name": "region",
+            "type": "string",
+            "description": "World or WHO region name."
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year."
+          },
+          {
+            "name": "measles_cases",
+            "type": "integer",
+            "description": "Measles cases reported to WHO for the year (blank: no report). Reported, not estimated: true cases are higher where surveillance is weak."
+          },
+          {
+            "name": "rubella_cases",
+            "type": "integer",
+            "description": "Rubella cases reported to WHO for the year (blank: no report; series starts 1997 for most countries)."
+          }
+        ],
+        "primaryKey": [
+          "region_code",
+          "year"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "world-measles",
+      "title": "Reported measles cases worldwide fell about 90% since 1980, with surges in 2019 and 2023",
+      "description": "Measles cases reported to WHO by all countries each year, 1980 to 2025. Reported cases undercount true cases, most where surveillance is weak.",
+      "resourceName": "by-region",
+      "specType": "plot",
+      "spec": {
+        "height": 340,
+        "marginLeft": 60,
+        "x": {
+          "label": "Year",
+          "tickFormat": "d"
+        },
+        "y": {
+          "grid": true,
+          "label": "Reported measles cases"
+        },
+        "marks": [
+          {
+            "type": "line",
+            "x": "year",
+            "y": "measles_cases",
+            "stroke": "#b91c1c",
+            "strokeWidth": 2.5,
+            "filter": [
+              {
+                "field": "region_code",
+                "eq": "GLOBAL"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
