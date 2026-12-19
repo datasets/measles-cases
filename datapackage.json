@@ -164,15 +164,16 @@
         },
         "y": {
           "grid": true,
-          "label": "Reported measles cases"
+          "label": "Reported measles cases",
+          "tickFormat": "~s"
         },
         "marks": [
           {
             "type": "line",
             "x": "year",
             "y": "measles_cases",
-            "stroke": "#b91c1c",
-            "strokeWidth": 2.5,
+            "stroke": "#111827",
+            "strokeWidth": 1.5,
             "filter": [
               {
                 "field": "region_code",
